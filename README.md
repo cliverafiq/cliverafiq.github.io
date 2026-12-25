@@ -1,6 +1,6 @@
 # cliverafiq.github.io
 
-Clive Rafiq's portfolio: one page built around a five-layer 3D stack, from chip to cloud, that stays pinned beside the work and lights up the layers each entry touches. Static Astro site, deployed to GitHub Pages.
+Clive Rafiq's portfolio. Ten jumper wires and two LEDs spell the name on a breadboard, then unplug and reshape into a drawing for each project as you scroll. Static Astro site, deployed to GitHub Pages.
 
 ## Run it
 
@@ -18,28 +18,32 @@ npm test           # unit and component tests
 npm run test:site  # builds the site, then checks the built output
 ```
 
-## Add an entry
+## How it works
 
-1. Add it to `work` in `src/data/work.ts`, in page order, with its layers.
-2. If it introduces new tech, add that to its layer in `src/data/layers.ts`.
-3. Run `npm test`. `tests/data.test.ts` and `tests/entries.test.ts` pin the current entries and their order, so update them along with the new entry.
+- `src/data/` holds the words: `profile.ts`, `projects.ts` in page order, and `headings.ts`, how far each heading stretches to fill the window.
+- `src/wires/scenes/` holds one drawing per section. A drawing is a function that places ten wires of 72 nodes and two lights for a given time and scroll position.
+- `src/wires/rig.ts` blends two drawings by scroll and moves the wires on springs. `src/wires/view.ts` draws them with three.js on a clear canvas, so their shadows fall on the page.
+- `src/scripts/stage.ts` ties the drawings to the page, and `src/scripts/controls.ts` runs the buttons and readouts.
+- With reduced motion, without WebGL or without JavaScript, the page shows stills that `src/components/Drawing.astro` makes from the same drawings at build time.
 
-## Update the link-preview image
+## Add a project
+
+1. Write its drawing in `src/wires/scenes/` and register it in `src/wires/scenes/index.ts`, in page order.
+2. Give it a color in `src/styles/tokens.ts`, words in `src/data/projects.ts` and a heading fit in `src/data/headings.ts`.
+3. Add a `<Section>` for it in `src/pages/index.astro`, then run `npm test`.
+
+The rocket flight in `src/data/flight.json` comes from the club's public logs at https://github.com/SEDS-RD-ASU/flight_data.
+
+## Preview it as one file
 
 ```bash
-npm run og         # writes public/og.png
+npm run build && npm run preview:file   # writes preview/index.html
 ```
+
+`public/og.png`, the link-preview image, is a 1200 by 630 screenshot of the top of the page.
 
 ## Deploy
 
 Push to `main`. The workflow in `.github/workflows/deploy.yml` runs the tests, builds the site, and publishes it to https://cliverafiq.github.io. In the repository settings, Pages must use GitHub Actions as its source.
 
-## Design and plan
-
-- Spec: `docs/superpowers/specs/2026-10-29-portfolio-redesign-design.md`
-- Implementation plan: `docs/superpowers/plans/2026-10-29-portfolio-redesign.md`
-
-Previous design (October 5):
-
-- Spec: `docs/superpowers/specs/2026-10-05-portfolio-design.md`
-- Implementation plan: `docs/superpowers/plans/2026-10-05-portfolio.md`
+Earlier designs are in `docs/superpowers/`.

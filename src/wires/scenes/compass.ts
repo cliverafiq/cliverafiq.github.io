@@ -21,7 +21,9 @@ export const compassScene: Scene = {
   draw(out, leds, moment) {
     time = moment.time;
     const { pointer } = moment;
-    const aim = pointer && Math.hypot(pointer.x, pointer.y) > 0.12 ? Math.atan2(pointer.x, pointer.y) : Math.sin(time * 0.33) * 1.5 + Math.sin(time * 0.9) * 0.22;
+    // Near the dial the needle follows you. Over the words it wanders, so the answer isn't always "at the button".
+    const away = pointer ? Math.hypot(pointer.x, pointer.y) : Infinity;
+    const aim = pointer && away > 0.12 && away < 1.35 ? Math.atan2(pointer.x, pointer.y) : Math.sin(time * 0.33) * 1.5 + Math.sin(time * 0.9) * 0.22;
     heading += Math.atan2(Math.sin(aim - heading), Math.cos(aim - heading)) * 0.07;
     speaking += ((time < until ? 1 : 0) - speaking) * 0.12;
     for (let w = 0; w < RINGS; w++) {

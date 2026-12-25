@@ -7,7 +7,7 @@
 
 *, *::before, *::after { box-sizing: border-box; }
 
-html { background: #e3e7e8; -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+html { color-scheme: light; background: #e3e7e8; -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
 body {
   margin: 0; overflow-x: clip;
   color: #17191c; font: 400 clamp(17px, 0.8vw + 7.6px, 24px)/1.45 var(--body);
@@ -181,7 +181,7 @@ html:not(.live) .only-live { display: none; }
 .mail a { display: inline-block; padding-block: 0.3em; font: 850 clamp(20px, 5.4vw, 84px)/1.1 var(--display); font-stretch: 100%; letter-spacing: -0.02em; text-decoration-thickness: 0.06em; text-underline-offset: 0.14em; }
 
 /* ---- Narrow and tall ------------------------------------------------------------------------- */
-@media (max-width: 860px), (max-aspect-ratio: 1/1) {
+@media (max-width: 860px) and (max-aspect-ratio: 5/4), (max-aspect-ratio: 1/1) {
   :root { --pad: 20px; --bar: 58px; }
   .scene { --size: min((100vw - 2 * var(--pad)) / 4.14, 21svh); --head: calc(var(--size) * 0.8 * var(--lines)); }
   body { font-size: 16.5px; line-height: 1.4; }
@@ -231,7 +231,7 @@ html:not(.live) .only-live { display: none; }
 html:not(.live) .stage { min-height: 320px; }
 
 /* Short phones. */
-@media (max-width: 860px) and (max-height: 680px) {
+@media (max-width: 860px) and (max-height: 680px) and (max-aspect-ratio: 1/1) {
   body { font-size: 15.5px; }
   .scene { --size: min((100vw - 2 * var(--pad)) / 4.14, 17svh); }
 }
@@ -239,4 +239,18 @@ html:not(.live) .stage { min-height: 320px; }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+/* Phones on their side. */
+@media (max-height: 480px) and (min-aspect-ratio: 5/4) {
+  :root { --pad: 24px; --bar: 54px; }
+  body { font-size: 15px; }
+  .hero { --foot: 92px; }
+  .contact { --foot: 118px; }
+  .hero .words { padding-top: 12px; }
+  .lead { font-size: 1.1em; }
+  .stage { min-height: 150px; }
+  /* Words may run past the window here, but the drawing stays inside it. */
+  .side .stage { align-self: start; height: calc(100svh - var(--bar) - var(--head) * 0.58 - 24px); }
+  .band .words { gap: 6px 4vw; }
 }

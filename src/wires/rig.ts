@@ -67,19 +67,6 @@ export class Rig {
     }
   }
 
-  /** Starts the wires somewhere else, so the first frames show them flying in. */
-  scatter(place: (wire: number, node: number) => readonly [number, number, number]): void {
-    for (let w = 0; w < WIRES; w++) {
-      for (let n = 0; n < NODES; n++) {
-        const i = (w * NODES + n) * 3;
-        const [x, y, z] = place(w, n);
-        this.offset[i] = x - this.goal[i]!;
-        this.offset[i + 1] = y - this.goal[i + 1]!;
-        this.offset[i + 2] = z - this.goal[i + 2]!;
-      }
-    }
-  }
-
   private moment({ stage, progress }: Shot): Moment {
     const unit = Math.min(stage.width, stage.height) / 2;
     const cx = stage.x + stage.width / 2;

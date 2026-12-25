@@ -1,6 +1,7 @@
-import { clamp, NODES, smooth } from '../wires/geometry';
+import { clamp, ramp, smooth } from '../wires/geometry';
 import { Rig, type Shot, type Stage } from '../wires/rig';
 import { scenes, type SceneId } from '../wires/scenes';
+import { preludeScene } from '../wires/scenes/prelude';
 import { View } from '../wires/view';
 import { floods } from '../styles/tokens';
 import { frame, tap } from './controls';
@@ -14,6 +15,7 @@ interface Section {
   height: number;
   /** How tall its pinned panel is: the window's height, or more when the words need it. */
   pin: number;
+  words: HTMLElement;
   letters: { element: HTMLElement; stretch: number }[];
   /** How far each letter of the heading has stretched, so it is only set when it changes. */
   stretched: number;
@@ -21,6 +23,8 @@ interface Section {
 }
 
 const LETTER_LAG = 0.55;
+/** Seconds the wires take to come in and spell the name. */
+const OPENING = 2.3;
 
 /** Runs the show: turns the scroll position into a pair of scenes and draws the wires over the page. */
 export function startStage(canvas: HTMLCanvasElement, late: boolean): () => void {
@@ -48,10 +52,10 @@ export function startStage(canvas: HTMLCanvasElement, late: boolean): () => void
       const front = element.querySelector<HTMLElement>('.front')!;
       const frontBox = front.getBoundingClientRect();
       const stageBox = element.querySelector<HTMLElement>('.stage')!.getBoundingClientRect();
-      const words = element.querySelector<HTMLElement>('.words')!.getBoundingClientRect();
-      const above = words.top >= stageBox.bottom - 1;
+      const words = element.querySelector<HTMLElement>('.words')!;
+      const above = words.getBoundingClientRect().top >= stageBox.bottom - 1;
       return {
-        id: element.id as SceneId, element, pin: frontBox.height,
+        id: element.id as SceneId, element, words, pin: frontBox.height,
         // Measured against the pinned panel, so it holds wherever the page is scrolled.
         stage: { x: stageBox.left - frontBox.left, y: stageBox.top - frontBox.top, width: stageBox.width, height: stageBox.height, floor: above ? stageBox.bottom - frontBox.top : Infinity },
         top: box.top + window.scrollY, height: box.height,
@@ -84,11 +88,14 @@ export function startStage(canvas: HTMLCanvasElement, late: boolean): () => void
     rig.pluck(small ? 1300 : 2200, event.clientX, event.clientY);
     tap(active);
   };
-  window.addEventListener('pointermove', move, { passive: true });
-  window.addEventListener('pointerdown', press, { passive: true });
-  document.documentElement.addEventListener('pointerleave', leave);
-  window.addEventListener('pointerup', event => { if (event.pointerType !== 'mouse') leave(); }, { passive: true });
-  window.addEventListener('pointercancel', leave, { passive: true });
+  /** Ends every listener at once when the motion is switched off. */
+  const quit = new AbortController();
+  const listen = { passive: true, signal: quit.signal };
+  window.addEventListener('pointermove', move, listen);
+  window.addEventListener('pointerdown', press, listen);
+  window.addEventListener('pointerup', event => { if (event.pointerType !== 'mouse') leave(); }, listen);
+  window.addEventListener('pointercancel', leave, listen);
+  document.documentElement.addEventListener('pointerleave', leave, listen);
 
   // ---- Every frame --------------------------------------------------------------------------
   const bar = document.querySelector<HTMLElement>('.bar')!;
@@ -101,6 +108,8 @@ export function startStage(canvas: HTMLCanvasElement, late: boolean): () => void
   let running = true;
   let request = 0;
   let slow = 0;
+  /** 0 to 1 while the wires come in and spell the name. */
+  let opening = late || window.scrollY > 40 ? 1 : 0;
 
   function tick(now: number) {
     if (!running) return;
@@ -126,7 +135,15 @@ export function startStage(canvas: HTMLCanvasElement, late: boolean): () => void
     // A panel taller than the window scrolls its last lines into view before the next section arrives.
     const slip = clamp(scroll - here.top - hold, 0, here.pin - screen);
 
-    rig.update(dt, shot(here, progress, slip), next ? shot(next, 0) : null, change);
+    // Someone who jumps straight to a project skips the opening.
+    if (i > 0) opening = 1;
+    if (opening < 1) {
+      // The name forms by itself. Scrolling away hurries it along.
+      opening = Math.min(1, opening + (dt / OPENING) * (scroll > 30 ? 4 : 1));
+      rig.update(dt, { ...shot(sections[0]!, clamp(opening * 2.6)), scene: preludeScene }, shot(sections[0]!, 0), clamp((opening - 0.3) / 0.7));
+    } else {
+      rig.update(dt, shot(here, progress, slip), next ? shot(next, 0) : null, change);
+    }
     view.look(clamp((mouse.x / rig.width) * 2 - 1, -1, 1) * (lastMove ? 1 : 0), clamp(1 - (mouse.y / rig.height) * 2, -1, 1) * (lastMove ? 1 : 0));
     view.render(rig);
 
@@ -147,6 +164,9 @@ export function startStage(canvas: HTMLCanvasElement, late: boolean): () => void
   function dress(section: Section, scroll: number) {
     const from = section.top - scroll;
     if (from > rig.height * 1.2 || from + section.height < 0) return;
+    // Words bow out before the wires sweep across them.
+    const leave = clamp((screen - (from + section.height)) / screen);
+    section.words.style.opacity = leave > 0.25 ? (1 - ramp(0.25, 0.55, leave)).toFixed(3) : '';
     if (section.letters.length) {
       const arrive = clamp((screen * 0.92 - from) / (screen * 0.95));
       if (Math.abs(arrive - section.stretched) > 0.002) {
@@ -172,26 +192,14 @@ export function startStage(canvas: HTMLCanvasElement, late: boolean): () => void
     if (document.hidden) { cancelAnimationFrame(request); running = false; return; }
     if (!running) { running = true; before = performance.now(); request = requestAnimationFrame(tick); }
   };
-  document.addEventListener('visibilitychange', resume);
+  document.addEventListener('visibilitychange', resume, listen);
   const observer = new ResizeObserver(() => measure());
   observer.observe(document.body);
   observer.observe(canvas);
   document.fonts?.ready.then(measure).catch(() => {});
 
   measure();
-  // Draw one frame to learn where the wires belong, then throw them in from off the page.
-  const first = sections[0]!;
-  rig.update(0, shot(first, 0), null, 0);
-  if (!late && window.scrollY < screen * 0.5) {
-    rig.scatter((w, n) => {
-      const u = n / (NODES - 1);
-      const angle = u * 9 + w * 0.7;
-      const side = w % 2 ? 1 : -1;
-      return [side * rig.width * (0.7 + w * 0.06) + Math.cos(angle) * 90, rig.height * (0.5 - w * 0.1) + Math.sin(angle) * 90 + u * 200, 240 + w * 24];
-    });
-  } else {
-    rig.pluck(1500);
-  }
+  if (opening === 1) rig.pluck(1500);
   document.documentElement.classList.add('ready');
   request = requestAnimationFrame(tick);
 
@@ -199,15 +207,13 @@ export function startStage(canvas: HTMLCanvasElement, late: boolean): () => void
     running = false;
     cancelAnimationFrame(request);
     observer.disconnect();
-    document.removeEventListener('visibilitychange', resume);
-    window.removeEventListener('pointermove', move);
-    window.removeEventListener('pointerdown', press);
-    document.documentElement.removeEventListener('pointerleave', leave);
+    quit.abort();
     view.dispose();
     document.documentElement.classList.remove('ready');
     bar.style.removeProperty('--bar-ink');
     bar.style.removeProperty('--bar-page');
     for (const section of sections) {
+      section.words.style.opacity = '';
       for (const { element } of section.letters) element.style.fontVariationSettings = '';
     }
   };

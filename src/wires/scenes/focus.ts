@@ -14,13 +14,13 @@ export const focusScene: Scene = {
     score += (target - score) * 0.045;
     const drift = Math.max(0, 1 - score / 92);
     const width = right - left + 0.3;
-    const spread = halfHeight * 0.92;
+    const spread = halfHeight * 0.84;
     const at = (w: number, x: number) => {
       const rest = (0.5 - w / (WIRES - 1)) * 2 * spread;
       const seed = hash(w + 11) * 6.3;
       const envelope = 0.35 + 0.65 * Math.exp(-((x - Math.sin(time * 0.35 + w * 0.2) * 0.7) ** 2) * 1.1);
       const jag = Math.sin(x * 4.1 - time * 2.1 + seed) * 0.6 + Math.sin(x * 9.1 - time * 3.7 + seed * 2) * 0.34;
-      return rest + (jag * envelope * 0.52 + Math.sin(x * 1.3 + time * 0.7 + w * 0.5) * 0.2) * drift
+      return rest + (jag * envelope * 0.42 + Math.sin(x * 1.3 + time * 0.7 + w * 0.5) * 0.2) * drift
         + Math.sin(x * 2 - time * 2 + w * 0.35) * 0.012;
     };
     for (let w = 0; w < WIRES; w++) {

@@ -3,6 +3,7 @@ import { NODES, SIZE, WIRES } from '../src/wires/geometry';
 import { letter } from '../src/wires/lettering';
 import { blank, blend, lamps, mix, radiusOf, stillMoment } from '../src/wires/scene';
 import { scenes } from '../src/wires/scenes';
+import { preludeScene } from '../src/wires/scenes/prelude';
 import { errorAt } from '../src/wires/scenes/brain';
 import { altitudeAt, flightTime, phaseAt } from '../src/wires/scenes/rocket';
 import { saved, solve, streetsScene } from '../src/wires/scenes/streets';
@@ -10,7 +11,7 @@ import { saved, solve, streetsScene } from '../src/wires/scenes/streets';
 const shapes = [[1, 1], [2.6, 1], [1, 2.1], [1.3, 1]] as const;
 
 test('every drawing uses all ten wires and stays near its stage, whatever the shape, scroll and time', () => {
-  for (const [id, scene] of Object.entries(scenes)) {
+  for (const [id, scene] of Object.entries({ ...scenes, prelude: preludeScene })) {
     expect(scene.colors, id).toHaveLength(WIRES);
     for (const color of scene.colors) expect(color, id).toMatch(/^#[0-9a-f]{6}$/i);
     for (const [w, h] of shapes) {

@@ -2,6 +2,7 @@
 import { WIRES } from '../wires/geometry';
 import { blank, lamps, radiusOf, stillMoment, wirePath } from '../wires/scene';
 import { scenes, type SceneId } from '../wires/scenes';
+import { settle } from '../wires/scenes/streets';
 
 /**
  * A still of one wire drawing, made at build time from the same code that animates it.
@@ -11,6 +12,7 @@ interface Props { id: SceneId; progress?: number; halfWidth?: number; halfHeight
 const { id, progress = 1, halfWidth = 1, halfHeight = 1, class: className } = Astro.props;
 
 const scene = scenes[id];
+if (id === 'postman') settle();
 const wires = blank();
 const leds = lamps();
 scene.draw(wires, leds, stillMoment(progress, halfWidth, halfHeight));

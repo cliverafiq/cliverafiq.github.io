@@ -28,14 +28,16 @@ const random = () => hash(seed++);
 let plan: Plan = randomPlan(streets.length, 3, random);
 let annealer: Annealer | null = null;
 let walks: number[][] = plan.map(route => router.walk(route));
-/** The plan a still picture shows. */
-const settled = new Annealer(router, plan, 5200, random);
-settled.run(5200);
 let started = false;
 let dealt = router.longest(plan);
-// Until someone presses the button, or on a page without motion, show the finished plan.
-plan = settled.best;
-walks = plan.map(route => router.walk(route));
+
+/** Finds a good plan at once, for a still picture. It takes a moment, so only the build does it. */
+export function settle(): void {
+  const settled = new Annealer(router, plan, 5200, random);
+  settled.run(5200);
+  plan = settled.best;
+  walks = plan.map(route => router.walk(route));
+}
 
 /** Deals the streets out again at random and starts annealing. */
 export function solve(): void {

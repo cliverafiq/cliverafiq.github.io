@@ -2,7 +2,7 @@ import { expect, test } from 'vitest';
 import Base from '../src/layouts/Base.astro';
 import { renderDoc } from './helpers/render';
 
-const props = { title: 'Clive Rafiq', description: 'Backend engineer shipping production systems.' };
+const props = { title: 'Clive Rafiq', description: 'Backends, firmware and research code.' };
 
 test('link previews use an absolute image URL', async () => {
   const doc = await renderDoc(Base, props, { default: '<main></main>' });
@@ -11,12 +11,8 @@ test('link previews use an absolute image URL', async () => {
 });
 test('head sets viewport, icon, canonical URL, and description', async () => {
   const doc = await renderDoc(Base, props, { default: '' });
-  expect(doc.querySelector('meta[name="viewport"]')?.getAttribute('content')).toBe('width=device-width, initial-scale=1, viewport-fit=cover');
+  expect(doc.querySelector('meta[name="viewport"]')?.getAttribute('content')).toBe('width=device-width, initial-scale=1');
   expect(doc.querySelector('link[rel="icon"]')?.getAttribute('href')).toBe('/favicon.svg');
   expect(doc.querySelector('link[rel="canonical"]')?.getAttribute('href')).toBe('https://cliverafiq.github.io/');
   expect(doc.querySelector('meta[name="description"]')?.getAttribute('content')).toBe(props.description);
-});
-test('tokens are set once on the root element', async () => {
-  const doc = await renderDoc(Base, props, { default: '' });
-  expect(doc.documentElement.getAttribute('style')).toBe('--page:#ECEAE4;--ink:#121212;--muted:#55534D;--hairline:#CFCBC2');
 });

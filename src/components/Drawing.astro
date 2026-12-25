@@ -1,0 +1,28 @@
+---
+import { WIRES } from '../wires/geometry';
+import { blank, lamps, radiusOf, stillMoment, wirePath } from '../wires/scene';
+import { scenes, type SceneId } from '../wires/scenes';
+
+/**
+ * A still of one wire drawing, made at build time from the same code that animates it.
+ * It is what people see without JavaScript, without WebGL, or with reduced motion.
+ */
+interface Props { id: SceneId; progress?: number; halfWidth?: number; halfHeight?: number; class?: string }
+const { id, progress = 1, halfWidth = 1, halfHeight = 1, class: className } = Astro.props;
+
+const scene = scenes[id];
+const wires = blank();
+const leds = lamps();
+scene.draw(wires, leds, stillMoment(progress, halfWidth, halfHeight));
+const unit = 100;
+const r = radiusOf(scene, halfWidth, halfHeight) * unit;
+const box = [-halfWidth * unit - 8, -halfHeight * unit - 8, halfWidth * unit * 2 + 16, halfHeight * unit * 2 + 16];
+---
+<svg class:list={['still', className]} viewBox={box.join(' ')} aria-hidden="true" focusable="false">
+  {Array.from({ length: WIRES }, (_, w) => (
+    <path d={wirePath(wires, w)} fill="none" stroke={scene.colors[w]} stroke-width={(r * 2 * (scene.weight?.(w) ?? 1)).toFixed(1)} stroke-linecap="round" stroke-linejoin="round" />
+  ))}
+  {leds.map(led => led.size > 0.001 && (
+    <circle cx={(led.x * unit).toFixed(1)} cy={(-led.y * unit).toFixed(1)} r={(led.size * unit).toFixed(1)} fill={led.color} />
+  ))}
+</svg>

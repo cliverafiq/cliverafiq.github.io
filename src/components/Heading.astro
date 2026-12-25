@@ -1,0 +1,15 @@
+---
+import type { Fit } from '../data/headings';
+
+/**
+ * A section heading as wide as the window. Its letters start hair-thin and stretch as the section
+ * arrives, so each one is its own span; screen readers and search engines get the plain text.
+ */
+interface Props { text: string; fit: Fit; id: string }
+const { text, fit, id } = Astro.props;
+const words = text.split(' ');
+---
+<h2 id={id}>
+  <span class="visually-hidden">{text}</span>
+  <span class="big" aria-hidden="true">{words.map((word, i) => <Fragment>{i > 0 && ' '}<span class="word" style={`--line:${fit.line[0]};--word:${fit.words[i]}`}>{[...word].map(c => <span class="letter">{c}</span>)}</span></Fragment>)}</span>
+</h2>

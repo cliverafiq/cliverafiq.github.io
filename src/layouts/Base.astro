@@ -1,12 +1,9 @@
 ---
-import '@fontsource/bricolage-grotesque/latin-500.css';
-import '@fontsource/bricolage-grotesque/latin-800.css';
-import '@fontsource/geist/latin-400.css';
-import '@fontsource/geist/latin-500.css';
-import '@fontsource/geist-mono/latin-500.css';
+import '@fontsource-variable/anybody/wdth.css';
+import '@fontsource-variable/atkinson-hyperlegible-next';
 import '../styles/global.css';
 import { SITE_URL } from '../data/site';
-import { tokenStyle } from '../styles/tokens';
+import { floods } from '../styles/tokens';
 
 interface Props {
   title: string;
@@ -18,12 +15,13 @@ const canonical = new URL('/', SITE_URL).href;
 const ogImage = new URL('/og.png', SITE_URL).href;
 ---
 <!doctype html>
-<html lang="en" style={tokenStyle}>
+<html lang="en">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
+    <meta name="theme-color" content={floods.top.page} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="canonical" href={canonical} />
     <meta property="og:title" content={title} />
@@ -34,6 +32,14 @@ const ogImage = new URL('/og.png', SITE_URL).href;
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
+    <script is:inline>
+      // Decide before the first paint, so the page never jumps between its moving and still layouts.
+      (function () {
+        var still = matchMedia('(prefers-reduced-motion: reduce)').matches || !window.WebGL2RenderingContext;
+        try { still = still || localStorage.getItem('motion') === 'off'; } catch (e) {}
+        if (!still) document.documentElement.classList.add('live');
+      })();
+    </script>
   </head>
   <body>
     <slot />

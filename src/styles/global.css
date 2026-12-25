@@ -1,153 +1,242 @@
 :root {
-  /* The top bar's height. TopBar and LayerBar use it. */
   --bar: 64px;
-  /* The page column: its widest and its side padding. The top bar lines up with it. */
-  --page-max: 1240px;
-  --pad: 32px;
-}
-@media (width < 900px) {
-  :root { --pad: 20px; }
+  --pad: 48px;
+  --body: 'Atkinson Hyperlegible Next Variable', 'Atkinson Hyperlegible Next', system-ui, sans-serif;
+  --display: 'Anybody Variable', 'Arial Black', system-ui, sans-serif;
 }
 
 *, *::before, *::after { box-sizing: border-box; }
 
-html { background: var(--page); }
-
+html { background: #e3e7e8; -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
 body {
-  margin: 0;
-  background: var(--page);
-  color: var(--ink);
-  font-family: 'Geist', system-ui, sans-serif;
-  font-size: 17px;
-  font-weight: 400;
-  line-height: 1.55;
-  -webkit-font-smoothing: antialiased;
+  margin: 0; overflow-x: clip;
+  color: #17191c; font: 400 clamp(17px, 0.8vw + 7.6px, 24px)/1.45 var(--body);
+  -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent;
 }
-
-/* Long names, such as "SEDS Rocketry Division at ASU", wrap instead of pushing the page sideways. */
-h1, h2, h3 { margin: 0; line-height: 1.2; overflow-wrap: anywhere; }
-/* Text lines stay under 70 characters. */
-p { margin: 0; max-width: 70ch; }
-
-a {
-  color: var(--ink);
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-/* Text links in the entries, Also, and Contact thicken on hover. Bars, plates, and buttons keep their own hover. */
-:is(.entry, #also, #contact) a:hover { text-decoration-thickness: 2px; }
-
-:focus-visible {
-  outline: 2px solid var(--ink);
-  outline-offset: 3px;
-}
-
-.dates, time { font-variant-numeric: tabular-nums; }
-
-/* Content on the left, the stack pinned on the right. */
-.page {
-  display: grid;
-  grid-template-columns: minmax(0, 55fr) minmax(0, 45fr);
-  grid-template-areas:
-    "hero pin"
-    "work pin"
-    "also pin"
-    "contact pin";
-  column-gap: 56px;
-  max-width: var(--page-max);
-  margin-inline: auto;
-  --pad-left: max(var(--pad), env(safe-area-inset-left, 0px));
-  --pad-right: max(var(--pad), env(safe-area-inset-right, 0px));
-  padding-left: var(--pad-left);
-  padding-right: var(--pad-right);
-}
-.page > [data-hero] { grid-area: hero; }
-.pin { grid-area: pin; }
-#work { grid-area: work; }
-#also { grid-area: also; }
-#contact { grid-area: contact; }
-
-.pin-inner {
-  position: sticky;
-  top: 64px;
-  height: calc(100vh - 64px);
-  display: grid;
-  place-items: center;
-  perspective: 1700px;
-}
-
-/* Just above 900 px the column is narrower than the stack, which would crowd the screen edge. */
-@media (900px <= width < 1000px) {
-  .pin-inner { scale: .88; }
-}
-
-/* Jumps and keyboard focus land below the sticky top bar. Padding on the scroller (not
-   margin on targets) also keeps focused links out from under the bars. #top still reaches 0. */
-html { scroll-padding-top: 80px; }
-
-/* Phones: one column, the smaller stack under the hero, the layer bar under the top bar. */
-@media (width < 900px) {
-  .page {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-areas: "hero" "pin" "work" "also" "contact";
-    column-gap: 0;
-  }
-  /* Clipped, so the tilted stack, wider than its box, cannot make the page scroll sideways.
-     It runs to the screen edges, so a 320 px phone shows the whole stack. 360 px tall holds
-     a lifted Product plate on top and the resting Hardware plate's shadow below. */
-  .pin {
-    height: 360px;
-    overflow: clip;
-    margin-left: calc(-1 * var(--pad-left));
-    margin-right: calc(-1 * var(--pad-right));
-  }
-  .pin-inner { position: static; height: 100%; }
-  /* The top bar, the layer bar, and 16 px. */
-  html { scroll-padding-top: 128px; }
-}
-
-/* Buttons: filled for the main action, outlined for the rest. Color changes only, no movement. */
-.button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 48px;
-  padding: 0 26px;
-  border: 2px solid var(--ink);
-  border-radius: 999px;
-  background: transparent;
-  color: var(--ink);
-  font-size: 16px;
-  font-weight: 500;
-  text-decoration: none;
-  transition: background-color 150ms ease-out, color 150ms ease-out, border-color 150ms ease-out;
-}
-.button:hover {
-  background: var(--ink);
-  color: var(--page);
-}
-.button.primary {
-  background: var(--ink);
-  color: var(--page);
-}
-.button.primary:hover {
-  border-color: var(--muted);
-  background: var(--muted);
-}
+h1, h2, p, ul { margin: 0; }
+p { text-wrap: pretty; }
+a { color: inherit; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+a:hover { text-decoration-thickness: 4px; }
+button, input { font: inherit; color: inherit; }
+:focus-visible { outline: 3px solid currentColor; outline-offset: 4px; border-radius: 4px; }
 
 .visually-hidden {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip: rect(0 0 0 0);
-  clip-path: inset(50%);
-  white-space: nowrap;
+  position: absolute; width: 1px; height: 1px; overflow: hidden;
+  clip-path: inset(50%); white-space: nowrap;
+}
+
+/* ---- Layers: section color, heading, wires, words, bar --------------------------------------- */
+#wires { position: fixed; top: 0; left: 0; z-index: 2; display: none; width: 100%; height: 100lvh; pointer-events: none; }
+.live #wires { display: block; }
+
+.scene {
+  /* Heading size: as wide as the window allows, but never so tall that it crowds out the drawing. */
+  --size: min((100vw - 2 * var(--pad)) / var(--ems), 32svh);
+  --head: calc(var(--size) * 0.86);
+}
+.scene { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); background: var(--page); color: var(--ink); }
+.pin { grid-area: 1 / 1; min-height: 100svh; }
+.back { position: relative; z-index: 1; overflow: clip; }
+.front { position: relative; z-index: 3; }
+.live .pin { position: sticky; top: 0; align-self: start; }
+.live .back { height: calc(100svh + var(--extra, 0px)); }
+
+/* The ragged top edge of each color, which laps over the one before. */
+.lip { position: absolute; z-index: 1; bottom: calc(100% - 1px); left: 0; width: 100%; height: 13svh; fill: var(--page); pointer-events: none; }
+
+/* How long each drawing holds the page. Only the moving version needs the room. */
+.live .scene { height: calc(140svh + var(--extra, 0px)); }
+.live .hero { height: calc(125svh + var(--extra, 0px)); }
+.live .bfi-finance, .live .mri-denoising { height: calc(215svh + var(--extra, 0px)); }
+.live .physioactive { height: calc(190svh + var(--extra, 0px)); }
+.live .seds-rocketry { height: calc(340svh + var(--extra, 0px)); }
+.live .contact { height: calc(100svh + var(--extra, 0px)); }
+
+/* ---- Bar ------------------------------------------------------------------------------------ */
+.bar {
+  position: absolute; z-index: 10; top: 0; left: 0; right: 0;
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  height: var(--bar); padding-inline: calc(var(--pad) - 16px);
+  pointer-events: none; font-weight: 700;
+}
+.live .bar { position: fixed; }
+/* Solid tabs in the ink of the color they're over, so words and wires can pass behind them. */
+.home, .bar nav {
+  pointer-events: auto; border-radius: 22px;
+  background: var(--bar-ink, #17191c); color: var(--bar-page, #e3e7e8);
+  transition: background 0.25s, color 0.25s;
+}
+.home { padding-inline: 16px; white-space: nowrap; }
+.bar nav { display: flex; padding-inline: 6px; }
+.bar a, .bar summary { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; cursor: pointer; }
+.bar nav > a, .menu summary { padding-inline: 12px; }
+.bar a:hover, .bar summary:hover { text-decoration: underline; text-decoration-thickness: 2px; }
+.bar a:focus-visible, .bar summary:focus-visible { outline-offset: -6px; border-radius: 22px; }
+.menu { position: relative; }
+.menu summary { list-style: none; }
+.menu summary::-webkit-details-marker { display: none; }
+.menu ul {
+  position: absolute; right: 0; top: 52px; width: 264px; padding: 0; overflow: clip;
+  list-style: none; border-radius: 14px; box-shadow: 0 18px 50px #0006;
+}
+.menu li a { display: flex; padding: 0 18px; min-height: 44px; background: var(--page); color: var(--ink); }
+.menu li a:hover, .menu li a:focus-visible { padding-left: 30px; text-decoration: none; }
+.menu li a { transition: padding 0.2s; }
+.menu li a:focus-visible { outline-offset: -5px; }
+.skip { position: absolute; z-index: 20; top: -80px; left: 16px; padding: 12px 18px; background: #17191c; color: #fff; }
+.skip:focus { top: 8px; }
+
+/* ---- Headings that stretch ------------------------------------------------------------------- */
+h2 .big {
+  position: absolute; top: calc(var(--bar) + 0.02 * var(--size)); left: var(--pad);
+  display: block; white-space: nowrap; user-select: none;
+  font-family: var(--display); font-size: var(--size); line-height: 0.86; letter-spacing: -0.02em;
+}
+.word { --stretch: var(--line); font-variation-settings: "wdth" var(--stretch), "wght" 850; }
+.letter { display: inline-block; }
+
+/* ---- Words and stage ------------------------------------------------------------------------- */
+.front {
+  display: grid; gap: 0 4vw;
+  padding: calc(var(--bar) + var(--head)) var(--pad) 40px;
+}
+.side .front { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
+.side .words { grid-area: 1 / 1; align-self: end; max-width: 25em; padding-bottom: 2svh; }
+/* The drawing climbs over the heading, so the wires lie across the letters. */
+.side .stage { grid-area: 1 / 2; margin-top: calc(var(--head) * -0.42); margin-bottom: 1svh; }
+.side.flip .front { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
+.side.flip .words { grid-area: 1 / 2; justify-self: end; }
+.side.flip .stage { grid-area: 1 / 1; }
+
+.band .front { grid-template-rows: minmax(0, 1fr) auto; }
+.band .stage { margin-top: calc(var(--head) * -0.24); margin-bottom: 5svh; }
+.band .words { display: grid; grid-template-columns: 3fr 6fr 4fr; gap: 10px 4vw; align-items: start; }
+.band .words > * { grid-column: 2; }
+.band .words > .role { grid-column: 1; grid-row: 1 / span 6; }
+.band .words > .readout, .band .words > .controls, .band .words > .type { grid-column: 3; }
+.band .words > .readout { grid-row: 1; }
+.band .words > .type { grid-row: 2 / span 2; }
+.band .words > .controls { grid-row: 2; }
+
+.stage { position: relative; min-width: 0; min-height: 0; }
+.still { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.live.ready .still { visibility: hidden; }
+/* While the moving wires load, wait a moment before falling back to the still, so they don't flash. */
+.live:not(.ready) .still { animation: appear 0s 1.6s both; }
+@keyframes appear { from { visibility: hidden; } to { visibility: visible; } }
+
+.words { display: grid; gap: 14px; justify-items: start; }
+.role { line-height: 1.3; }
+.role strong { font-weight: 750; }
+.award { display: block; width: max-content; margin-top: 8px; padding: 3px 10px; border-radius: 6px; background: var(--ink); color: var(--page); font-weight: 650; }
+.tech, .note { font-size: 0.9em; }
+.foot { display: grid; gap: 6px; }
+.links { display: flex; flex-wrap: wrap; gap: 4px 24px; }
+.links a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; }
+.readout { font: 800 clamp(34px, 4.2vw, 60px)/1 var(--display); font-stretch: 100%; font-variant-numeric: tabular-nums; letter-spacing: -0.01em; white-space: pre-line; }
+.readout small { display: block; margin-top: 6px; font: 500 17px/1.3 var(--body); letter-spacing: 0; }
+
+.controls { display: flex; flex-wrap: wrap; gap: 10px; }
+.controls:has(> [hidden]:only-child) { display: none; }
+button {
+  min-height: 46px; padding: 0 18px; cursor: pointer;
+  border: 2px solid var(--ink); border-radius: 10px; background: transparent; color: var(--ink);
+  font-weight: 700;
+  transition: background 0.15s, color 0.15s, transform 0.15s;
+}
+button:hover, button.solid, button[aria-pressed="true"] { background: var(--ink); color: var(--page); }
+button:active { transform: scale(0.96); }
+button[hidden] { display: none; }
+button.quiet { min-height: 44px; padding: 0; border: 0; font-weight: 500; text-decoration: underline; text-underline-offset: 4px; }
+button.quiet:hover { background: none; color: var(--ink); text-decoration-thickness: 3px; }
+
+.type { display: grid; gap: 8px; width: 100%; }
+.type label { font-size: 0.9em; line-height: 1.35; }
+.type input { width: 100%; height: 50px; padding: 0 14px; border: 2px solid var(--ink); border-radius: 10px; background: #fff8; font-size: 18px; }
+.assistive-wearable img { width: 190px; height: auto; border-radius: 10px; }
+
+html:not(.live) .only-live { display: none; }
+
+/* ---- Name and goodbye ------------------------------------------------------------------------ */
+.hero { --foot: calc(108px + 4.4vw); }
+.contact { --foot: calc(140px + 5.6vw); }
+.hero .front, .contact .front { padding: var(--bar) var(--pad) 0; grid-template-rows: minmax(0, 1fr) var(--foot); }
+/* One hole of the board, in pixels. The stage fits the lettering to the same measure. */
+.hero { --hole: min((100vw - 2 * var(--pad)) / 50, (100svh - var(--bar) - var(--foot)) / 14); }
+.contact { --hole: min((100vw - 2 * var(--pad)) / 32, (100svh - var(--bar) - var(--foot)) / 17); }
+.hero .stage, .contact .stage { justify-self: center; align-self: center; width: calc(50 * var(--hole)); height: calc(14 * var(--hole)); }
+.contact .stage { width: calc(32 * var(--hole)); height: calc(17 * var(--hole)); }
+/* The board runs edge to edge between two plain strips of plastic, one under the bar and one under the words. */
+.bench { position: absolute; inset: var(--bar) 0 var(--foot); overflow: clip; box-shadow: inset 0 1px 0 #c3cace, inset 0 2px 0 #f6f8f8, 0 1px 0 #f6f8f8, 0 -1px 0 #c3cace; }
+.board {
+  position: absolute; left: 50%; top: 50%; translate: -50% -50%;
+  width: calc(180 * var(--hole)); height: calc(120 * var(--hole));
+}
+.hero .words { grid-template-columns: 5fr 4fr 4fr; gap: 12px 4vw; align-content: start; width: 100%; padding: 24px 0 0; }
+.hero .words, .contact .words { position: relative; }
+.lead { font-size: 1.32em; line-height: 1.25; font-weight: 700; }
+.still.tall { display: none; }
+.contact .words { grid-template-columns: 1fr auto; align-content: center; align-items: center; width: 100%; padding: 0; gap: 4px 4vw; }
+.mail { grid-column: 1 / -1; }
+.mail a { display: inline-block; padding-block: 0.3em; font: 850 clamp(20px, 5.4vw, 84px)/1.1 var(--display); font-stretch: 100%; letter-spacing: -0.02em; text-decoration-thickness: 0.06em; text-underline-offset: 0.14em; }
+
+/* ---- Narrow and tall ------------------------------------------------------------------------- */
+@media (max-width: 860px), (max-aspect-ratio: 1/1) {
+  :root { --pad: 20px; --bar: 58px; }
+  .scene { --size: min((100vw - 2 * var(--pad)) / 4.14, 21svh); --head: calc(var(--size) * 0.8 * var(--lines)); }
+  body { font-size: 16.5px; line-height: 1.4; }
+  .stage { min-height: 200px; }
+  .bar { padding-inline: 10px; }
+  .menu { position: static; }
+  .menu ul { right: 10px; top: 58px; }
+  .word { --stretch: var(--word); display: block; }
+  h2 .big { line-height: 0.8; }
+  .lip { height: 8svh; }
+  .side .front, .side.flip .front, .band .front { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; padding-bottom: 26px; }
+  .side .stage, .side.flip .stage, .band .stage { grid-area: 1 / 1; margin: calc(var(--size) * -0.22) 0 14px; }
+  .side .words, .side.flip .words { grid-area: 2 / 1; justify-self: start; max-width: 560px; padding: 0; }
+  .words, .band .words { grid-template-columns: minmax(0, 1fr); gap: 9px; }
+  .band .words > .role, .band .words > *, .band .words > .readout, .band .words > .controls, .band .words > .type { grid-area: auto; }
+  .role { font-size: 15.5px; }
+  .award { display: inline-block; margin: 0 0 0 8px; padding: 1px 8px; }
+  .readout { display: flex; align-items: baseline; gap: 10px; font-size: 32px; }
+  .readout small { display: inline; margin: 0; font-size: 16px; }
+  .foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 20px; width: 100%; }
+  .bar { font-size: 15.5px; gap: 8px; }
+  .home { padding-inline: 14px; }
+  .bar nav > a, .menu summary { padding-inline: 10px; }
+  .assistive-wearable .words { grid-template-columns: minmax(0, 1fr) auto; }
+  .assistive-wearable .words > * { grid-column: 1 / -1; }
+  .assistive-wearable .words > .role { grid-area: 1 / 1; }
+  .assistive-wearable .words > img { grid-area: 1 / 2; width: 92px; }
+  /* A rocket needs height, so it may climb over its name. */
+  .seds-rocketry .stage { margin-top: calc(var(--size) * -0.75); }
+
+  .hero { --foot: 236px; }
+  .contact { --foot: 170px; }
+  .hero { --hole: min((100vw - 2 * var(--pad)) / 26, (100svh - var(--bar) - var(--foot)) / 25); }
+  .contact { --hole: min((100vw - 2 * var(--pad)) / 17, (100svh - var(--bar) - var(--foot)) / 24); }
+  .hero .stage { width: calc(26 * var(--hole)); height: calc(25 * var(--hole)); }
+  .contact .stage { width: calc(17 * var(--hole)); height: calc(24 * var(--hole)); }
+  .hero .words, .contact .words { grid-template-columns: minmax(0, 1fr); padding: 16px 0 0; }
+  .lead { font-size: 20px; }
+  /* On two lines the name's holes fall five rows lower, and the board repeats every 18. */
+  .hero .board { margin-top: calc(5 * var(--hole)); }
+  .contact .board { margin-top: calc(4 * var(--hole)); }
+  .still.wide { display: none; }
+  .still.tall { display: block; }
+}
+
+/* A page without motion needs no pinned panels, so each section is as tall as its content. */
+html:not(.live) .stage { min-height: 320px; }
+
+/* Short phones. */
+@media (max-width: 860px) and (max-height: 680px) {
+  body { font-size: 15.5px; }
+  .scene { --size: min((100vw - 2 * var(--pad)) / 4.14, 17svh); }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
-    animation: none !important;
-    transition: none !important;
-  }
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation: none !important; transition: none !important; }
 }

@@ -1,28 +1,117 @@
 ---
+import Board from '../components/Board.astro';
+import Drawing from '../components/Drawing.astro';
+import Section from '../components/Section.astro';
+import { profile } from '../data/profile';
+import { projects } from '../data/projects';
 import Base from '../layouts/Base.astro';
-import TopBar from '../components/TopBar.astro';
-import LayerBar from '../components/LayerBar.astro';
-import Hero from '../components/Hero.astro';
-import Stack from '../components/Stack.astro';
-import WorkEntry from '../components/WorkEntry.astro';
-import AlsoList from '../components/AlsoList.astro';
-import Contact from '../components/Contact.astro';
-import { work } from '../data/work';
+import { floods, floodStyle } from '../styles/tokens';
+import { HELLO_TALL, HELLO_WIDE } from '../wires/scenes/hello';
+import { NAME_TALL, NAME_WIDE } from '../wires/scenes/name';
+
+const description = `${profile.name}. ${profile.line}`;
+const bySlug = Object.fromEntries(projects.map((project, index) => [project.slug, { project, index }]));
+const at = (slug: (typeof projects)[number]['slug']) => bySlug[slug]!;
 ---
-<Base
-  title="Clive Rafiq, backend engineer"
-  description="Backend engineer and Computer Systems Engineering student at ASU. Production work at World Salon and BFI Finance, and projects down to firmware."
->
-  <TopBar />
-  <LayerBar />
-  <main class="page">
-    <Hero />
-    <aside class="pin"><div class="pin-inner"><Stack /></div></aside>
-    <section id="work" aria-labelledby="work-title">
-      <h2 id="work-title" class="visually-hidden">Work</h2>
-      {work.map(entry => <WorkEntry entry={entry} />)}
+<Base title={profile.name} description={description}>
+  <a class="skip" href="#world-salon">Skip to the work</a>
+  <header class="bar">
+    <a class="home" href="#top">{profile.name}</a>
+    <nav aria-label="Main">
+      <details class="menu">
+        <summary>Work</summary>
+        <ul>
+          {projects.map(({ slug, name }) => <li><a href={`#${slug}`} style={`--page:${floods[slug].page};--ink:${floods[slug].ink}`}>{name}</a></li>)}
+        </ul>
+      </details>
+      <a href={profile.resumePath}>Resume</a>
+      <a href="#contact">Contact</a>
+    </nav>
+  </header>
+  <canvas id="wires" aria-hidden="true"></canvas>
+  <main>
+    <section id="top" class="scene hero" data-scene="top" style={floodStyle('top')}>
+      <div class="back pin"><div class="bench"><Board id="b1" baseline={3} /></div></div>
+      <div class="front pin">
+        <h1 class="visually-hidden">{profile.name}</h1>
+        <div class="stage">
+          <Drawing id="top" class="wide" halfWidth={NAME_WIDE.columns / NAME_WIDE.rows} />
+          <Drawing id="top" class="tall" halfWidth={NAME_TALL.columns / NAME_TALL.rows} />
+        </div>
+        <div class="words">
+          <p class="lead">{profile.line}</p>
+          <p>{profile.next}</p>
+          <p class="cue only-live">Ten wires and two LEDs spell my name. Scroll, and they’ll turn into the things I’ve built.</p>
+        </div>
+      </div>
     </section>
-    <AlsoList />
-    <Contact />
+
+    <Section {...at('world-salon')}>
+      <p class="controls only-live"><button data-do="ring">Ring the bell</button></p>
+    </Section>
+
+    <Section {...at('bfi-finance')} layout="band">
+      <p class="readout only-live"><span data-read="day">Day 1</span></p>
+    </Section>
+
+    <Section {...at('physioactive')} layout="band" />
+
+    <Section {...at('seds-rocketry')} still={0.3}>
+      <p class="readout only-live"><span data-read="altitude">0 m</span> <small data-read="phase">On the pad</small></p>
+      <p class="note only-live">Altitude from a real flight our club’s computer logged.</p>
+    </Section>
+
+    <Section {...at('slackdb')}>
+      <div class="controls" role="group" aria-label="Try a statement">
+        <button data-sql="SELECT * FROM orders" aria-pressed="false">Read orders</button>
+        <button data-sql="UPDATE orders SET paid = true" aria-pressed="false">Update every row</button>
+        <button data-sql="DROP TABLE orders" aria-pressed="false">Drop the table</button>
+      </div>
+      <p class="note" role="status" data-read="risk">Try one on the database. The scoring here is a small stand-in for the real one.</p>
+      <p class="controls"><button class="solid" data-do="approve" hidden>Approve it</button></p>
+    </Section>
+
+    <Section {...at('drift')} layout="band">
+      <p class="type">
+        <label for="drift-type">Type to straighten the lines. Nothing you type leaves this page.</label>
+        <input id="drift-type" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" />
+      </p>
+      <p class="readout"><span data-read="focus">34%</span> <small data-read="status">Take a break</small></p>
+    </Section>
+
+    <Section {...at('assistive-wearable')}>
+      <img src="/projects/assistive-wearable.jpg" alt="The wearable strapped to a wrist, with its two buttons" width="394" height="324" loading="lazy" />
+      <p class="controls"><button data-do="cycle">Cycle</button><button data-do="info">Info</button></p>
+      <p class="note" role="status" data-read="spoken">Close your eyes and try it. Cycle picks what it tells you, Info says it out loud.</p>
+    </Section>
+
+    <Section {...at('mri-denoising')}>
+      <p class="readout only-live"><span data-read="error">851</span> <small>mean squared error</small></p>
+    </Section>
+
+    <Section {...at('postman')} layout="band">
+      <p class="readout only-live"><span data-read="saved">0%</span> <small>off the longest route</small></p>
+      <p class="controls only-live"><button data-do="solve">Plan them again</button></p>
+    </Section>
+
+    <Section {...at('techtrek')}>
+      <p class="controls only-live"><button data-do="greet">Say hello</button></p>
+    </Section>
+
+    <section id="contact" class="scene contact" data-scene="contact" style={floodStyle('contact')} aria-labelledby="contact-name">
+      <svg class="lip" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M0 10V7C12 4.5 24 4.5 37 6.6S66 9 80 6.6 94 5 100 5.8V10Z" /></svg>
+      <div class="back pin"><div class="bench"><Board id="b2" baseline={1} /></div></div>
+      <div class="front pin">
+        <h2 id="contact-name" class="visually-hidden">Say hi</h2>
+        <div class="stage"><Drawing id="contact" class="wide" halfWidth={HELLO_WIDE.columns / HELLO_WIDE.rows} />
+          <Drawing id="contact" class="tall" halfHeight={HELLO_TALL.rows / HELLO_TALL.columns} /></div>
+        <div class="words">
+          <p class="mail"><a href={`mailto:${profile.email}`}>{profile.email}</a></p>
+          <p class="links"><a href={profile.linkedin}>LinkedIn</a><a href={profile.github}>GitHub</a><a href={profile.resumePath}>Resume</a></p>
+          <p><button class="quiet" data-do="motion" hidden>Stop motion</button></p>
+        </div>
+      </div>
+    </section>
   </main>
+  <script>import '../scripts/main';</script>
 </Base>

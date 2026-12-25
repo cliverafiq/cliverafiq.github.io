@@ -1,0 +1,38 @@
+---
+/**
+ * A solderless breadboard, drawn so one unit is one hole. Rows and rails follow a real board: two strips
+ * of five rows either side of a trench, with a pair of power rails above and below. It is centred on the
+ * stage, `--hole` CSS pixels to the unit, so the wires' ends land in its holes.
+ */
+interface Props { id: string; /** Rows from the middle of the stage down to the letters' baseline. */ baseline: number }
+const { id, baseline } = Astro.props;
+const blocks = [-3, -2, -1, 0, 1, 2, 3];
+const HALF = 90;
+---
+<svg class="board" viewBox={`-${HALF} -60 ${HALF * 2} 120`} aria-hidden="true" focusable="false">
+  <defs>
+    <pattern id={`${id}-hole`} x="-0.5" y="-0.5" width="1" height="1" patternUnits="userSpaceOnUse">
+      <rect x=".25" y=".25" width=".53" height=".53" rx=".07" fill="#fbfcfc" />
+      <rect x=".25" y=".25" width=".5" height=".5" rx=".07" fill="#b9c1c6" />
+      <rect x=".31" y=".31" width=".38" height=".38" rx=".04" fill="#7d878e" />
+      <path d="M.31 .31h.38v.12H.43v.26H.31z" fill="#4b545b" />
+    </pattern>
+  </defs>
+  {blocks.map(b => {
+    // The row the letters stand on. Rows count up from it: five holes, a trench, five more, then the rails.
+    const y = baseline - b * 18;
+    return (
+      <g>
+        <rect x={-HALF} y={y - 4.5} width={HALF * 2} height="5" fill={`url(#${id}-hole)`} />
+        <rect x={-HALF} y={y - 11.5} width={HALF * 2} height="5" fill={`url(#${id}-hole)`} />
+        <rect x={-HALF} y={y - 6.1} width={HALF * 2} height="1.2" fill="#cbd1d5" />
+        <rect x={-HALF} y={y - 6.1} width={HALF * 2} height=".24" fill="#aeb7bc" />
+        <rect x={-HALF} y={y - 12.4} width={HALF * 2} height=".13" fill="#2a56d4" />
+        <rect x={-HALF} y={y - 14.5} width={HALF * 2} height="2" fill={`url(#${id}-hole)`} />
+        <rect x={-HALF} y={y - 14.58} width={HALF * 2} height=".16" fill="#d3d9dc" />
+        <rect x={-HALF} y={y - 16.5} width={HALF * 2} height="2" fill={`url(#${id}-hole)`} />
+        <rect x={-HALF} y={y - 16.75} width={HALF * 2} height=".13" fill="#d4322c" />
+      </g>
+    );
+  })}
+</svg>

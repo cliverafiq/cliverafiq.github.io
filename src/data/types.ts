@@ -1,54 +1,27 @@
-export type LayerId = 'hardware' | 'firmware' | 'services' | 'data' | 'product';
-
-export interface Layer {
-  id: LayerId;
-  name: string;
-  color: string;
-  text: string;
-  tech: string[];
-}
+import type { SceneId } from '../wires/scenes';
 
 export interface Link {
   label: 'Code' | 'Demo';
   href: string;
 }
 
-export interface Highlight {
-  value: string;
-  label: string;
-}
-
-export interface WorkImage {
-  src: string;
-  alt: string;
-  width: number;
-  height: number;
-}
-
-export interface WorkEntry {
-  slug: string; // anchor id is `entry-${slug}`
+export interface Project {
+  /** Also the section's anchor and the name of its wire drawing. */
+  slug: Exclude<SceneId, 'top' | 'contact'>;
   name: string;
-  role: string; // role and place, e.g. 'Backend developer intern, New York'
+  /** Role and place, or what it was built for. */
+  role: string;
   dates: string;
-  text?: string; // absent for SEDS (role only)
-  highlight?: Highlight; // at most one of highlight, award, image
+  text: string;
+  tech: string[];
   award?: string;
-  image?: WorkImage;
-  layers: LayerId[]; // at least one
   links: Link[];
-}
-
-export interface AlsoItem {
-  name: string;
-  dates: string;
-  line: string;
-  link?: Link;
 }
 
 export interface Profile {
   name: string;
-  headline: string;
   line: string;
+  next: string;
   email: string;
   linkedin: string;
   github: string;

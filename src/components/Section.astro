@@ -1,0 +1,37 @@
+---
+import { headings } from '../data/headings';
+import type { Project } from '../data/types';
+import { floodStyle } from '../styles/tokens';
+import Drawing from './Drawing.astro';
+import Heading from './Heading.astro';
+
+interface Props {
+  project: Project;
+  index: number;
+  /** How far through its scroll the still drawing is caught. */
+  still?: number;
+  /** `band` runs the drawing across the page with the words below. The default sets them side by side. */
+  layout?: 'side' | 'band';
+}
+const { project, index, still = 1, layout = 'side' } = Astro.props;
+const fit = headings[project.slug];
+const { slug, name, role, dates, award, text, tech, links } = project;
+---
+<section id={slug} class:list={['scene', slug, layout, index % 2 && 'flip']} data-scene={slug} style={`${floodStyle(slug)};--ems:${fit.line[1]};--lines:${fit.words.length}`} aria-labelledby={`${slug}-name`}>
+  <svg class="lip" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M0 10V7C12 4.5 24 4.5 37 6.6S66 9 80 6.6 94 5 100 5.8V10Z" /></svg>
+  <div class="back pin"><Heading text={name} fit={fit} id={`${slug}-name`} /></div>
+  <div class="front pin">
+    <div class="stage"><Drawing id={slug} progress={still} halfWidth={layout === 'band' ? 2.4 : 1} /><slot name="stage" /></div>
+    <div class="words">
+      <p class="role"><strong>{role}</strong><br />{dates}{award && <span class="award">{award}</span>}</p>
+      <p>{text}</p>
+      <slot />
+      <div class="foot">
+        <p class="tech"><span class="visually-hidden">Built with </span>{tech.join(', ')}</p>
+        {links.length > 0 && (
+          <p class="links">{links.map(link => <a href={link.href}>{link.label}<span class="visually-hidden"> for {name}</span></a>)}</p>
+        )}
+      </div>
+    </div>
+  </div>
+</section>
